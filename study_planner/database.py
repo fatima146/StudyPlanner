@@ -1,5 +1,10 @@
 import sqlite3
-from study_planner.models import Course, CourseNotFoundError 
+from study_planner.models import (
+    Course,
+    CourseNotFoundError,
+    Task,
+    TaskNotFoundError
+    )
 
 
 SCHEMA = """
@@ -84,3 +89,20 @@ class StudyPlannerDatabase:
                 "DELETE FROM courses WHERE id = ?",
                 (course_id,)
             )
+            
+    def add_task(self, course_id: int, title: str, deadline: str,
+                 description: str | None = None,
+                 planned_date: str | None = None) -> Task:
+        """Add a task to an existing course and return it."""
+        self.get_course(course_id)
+
+        with self._connection:
+            cursor = self._connection.execute(
+                """INSERT INTO tasks
+                   (course_id, title, deadline, description, planned_date)
+                   VALUES (?, ?, ?, ?, ?)""",
+                (course_id, title, deadline, description, planned_date)
+            )
+
+        return Task(cursor.lastrowid, course_id, title, deadline,
+                    description, planned_date)

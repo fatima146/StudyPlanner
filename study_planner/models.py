@@ -4,6 +4,10 @@ from dataclasses import dataclass
 class CourseNotFoundError(Exception):
     """Raised when a course ID is not in the database."""
     
+class TaskNotFoundError(Exception):
+    """Raised when a task ID is not in the database."""
+    
+    
 @dataclass 
 class Course:
     """Represent a course in the study planner."""
