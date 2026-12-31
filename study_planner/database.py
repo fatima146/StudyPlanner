@@ -60,3 +60,17 @@ class StudyPlannerDatabase:
             raise CourseNotFoundError(f"There is no course with ID {course_id}.")
 
         return Course(*row)
+    
+    def update_course(self, course_id: int, name: str,
+                      teacher: str | None = None,
+                      credits: int | None = None) -> Course:
+        """Update an existing course and return it."""
+        self.get_course(course_id)
+
+        with self._connection:
+            self._connection.execute(
+                "UPDATE courses SET name = ?, teacher = ?, credits = ? WHERE id = ?",
+                (name, teacher, credits, course_id)
+            )
+
+        return self.get_course(course_id)
