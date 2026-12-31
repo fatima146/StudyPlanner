@@ -1,5 +1,5 @@
 import sqlite3
-from study_planner.models import Course 
+from study_planner.models import Course, CourseNotFoundError 
 
 
 SCHEMA = """
@@ -48,3 +48,15 @@ class StudyPlannerDatabase:
             "SELECT id, name, teacher, credits FROM courses ORDER BY id"
             ).fetchall()
         return [Course(*row) for row in rows]
+    
+    def get_course(self, course_id: int) -> Course:
+        """Return the course with this ID or raise CourseNotFoundError."""
+        row = self._connection.execute(
+            "SELECT id, name, teacher, credits FROM courses WHERE id = ?",
+            (course_id,)
+        ).fetchone()
+
+        if row is None:
+            raise CourseNotFoundError(f"There is no course with ID {course_id}.")
+
+        return Course(*row)
