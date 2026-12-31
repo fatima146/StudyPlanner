@@ -1,4 +1,5 @@
 import sqlite3
+from study_planner.models import Course 
 
 
 SCHEMA = """
@@ -30,3 +31,13 @@ class StudyPlannerDatabase:
         self._connection.execute("PRAGMA foreign_keys = ON")
         self._connection.executescript(SCHEMA)
         
+        
+    def add_course(self, name: str, teacher: str | None = None,
+                   credits: int | None = None) -> Course:
+        """Add a course to the database and return it."""
+        with self._connection:
+            cursor = self._connection.execute(
+                "INSERT INTO courses (name, teacher, credits) VALUES (?, ?, ?)",
+                (name, teacher, credits)
+                )
+        return Course(cursor.lastrowid, name, teacher, credits)
