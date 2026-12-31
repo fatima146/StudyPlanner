@@ -41,3 +41,10 @@ class StudyPlannerDatabase:
                 (name, teacher, credits)
                 )
         return Course(cursor.lastrowid, name, teacher, credits)
+    
+    def get_courses(self) -> list[Course]:
+        """Return all courses ordered by ID."""
+        rows = self._connection.execute(
+            "SELECT id, name, teacher, credits FROM courses ORDER BY id"
+            ).fetchall()
+        return [Course(*row) for row in rows]
