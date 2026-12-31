@@ -74,3 +74,13 @@ class StudyPlannerDatabase:
             )
 
         return self.get_course(course_id)
+    
+    def delete_course(self, course_id: int) -> None:
+        """Delete a course by ID if it has no linked tasks."""
+        self.get_course(course_id)
+
+        with self._connection:
+            self._connection.execute(
+                "DELETE FROM courses WHERE id = ?",
+                (course_id,)
+            )
