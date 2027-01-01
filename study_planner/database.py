@@ -136,3 +136,21 @@ class StudyPlannerDatabase:
             raise TaskNotFoundError(f"There is no task with ID {task_id}.")
 
         return self._row_to_task(row)
+    
+    def update_task(self, task_id: int, course_id: int, title: str,
+                    deadline: str, description: str | None = None,
+                    planned_date: str | None = None) -> Task:
+        """Update an existing task and return it."""
+        self.get_task(task_id)
+        self.get_course(course_id)
+
+        with self._connection:
+            self._connection.execute(
+                """UPDATE tasks
+                   SET course_id = ?, title = ?, deadline = ?,
+                       description = ?, planned_date = ?
+                   WHERE id = ?""",
+                (course_id, title, deadline, description, planned_date, task_id)
+            )
+
+        return self.get_task(task_id)
