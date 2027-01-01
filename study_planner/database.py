@@ -154,3 +154,13 @@ class StudyPlannerDatabase:
             )
 
         return self.get_task(task_id)
+    
+    def delete_task(self, task_id: int) -> None:
+        """Delete a task by ID."""
+        self.get_task(task_id)
+    
+        with self._connection:
+            self._connection.execute(
+                "DELETE FROM tasks WHERE id = ?",
+                (task_id,)
+            )
