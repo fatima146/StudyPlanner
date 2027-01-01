@@ -164,3 +164,15 @@ class StudyPlannerDatabase:
                 "DELETE FROM tasks WHERE id = ?",
                 (task_id,)
             )
+            
+    def set_task_completed(self, task_id: int, completed: bool) -> Task:
+        """Mark a task as completed or incomplete."""
+        self.get_task(task_id)
+
+        with self._connection:
+            self._connection.execute(
+                "UPDATE tasks SET completed = ? WHERE id = ?",
+                (int(completed), task_id)
+            )
+
+        return self.get_task(task_id)
