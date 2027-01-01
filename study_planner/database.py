@@ -106,3 +106,18 @@ class StudyPlannerDatabase:
 
         return Task(cursor.lastrowid, course_id, title, deadline,
                     description, planned_date)
+    
+    def get_tasks(self) -> list[Task]:
+        """Return all tasks ordered by ID."""
+        rows = self._connection.execute(
+            """SELECT id, course_id, title, deadline, description,
+                      planned_date, completed
+               FROM tasks
+               ORDER BY id""" 
+        ).fetchall()
+
+        return [self._row_to_task(row) for row in rows]
+
+    def _row_to_task(self, row: tuple) -> Task:
+        """Convert a database row into a Task object."""
+        return Task(*row[:6], bool(row[6]))
