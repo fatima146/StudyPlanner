@@ -121,3 +121,18 @@ class StudyPlannerDatabase:
     def _row_to_task(self, row: tuple) -> Task:
         """Convert a database row into a Task object."""
         return Task(*row[:6], bool(row[6]))
+    
+    def get_task(self, task_id: int) -> Task:
+        """Return the task with this ID or raise TaskNotFoundError."""
+        row = self._connection.execute(
+            """SELECT id, course_id, title, deadline, description,
+                      planned_date, completed
+               FROM tasks
+               WHERE id = ?""",
+            (task_id,)
+        ).fetchone()
+
+        if row is None:
+            raise TaskNotFoundError(f"There is no task with ID {task_id}.")
+
+        return self._row_to_task(row)
