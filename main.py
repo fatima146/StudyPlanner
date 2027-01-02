@@ -3,6 +3,7 @@ import sqlite3
 import sys
 from pathlib import Path
 
+from study_planner.cli import run
 from study_planner.database import StudyPlannerDatabase
 
 
@@ -26,7 +27,7 @@ def main() -> None:
 
     try:
         db = StudyPlannerDatabase(connection)
-        print(db.get_courses())
+        run(db)
     finally:
         connection.close()
 
